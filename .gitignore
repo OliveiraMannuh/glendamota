@@ -1,0 +1,114 @@
+# =============================================================
+# ARQUIVOS QUE NUNCA DEVEM IR PARA O GITHUB
+# (o repositório e o site no GitHub Pages são PÚBLICOS)
+# =============================================================
+
+# --- Variáveis de ambiente / segredos ---
+.env
+.env.*
+!.env.example
+*.env
+.envrc
+.secrets
+secrets.*
+*secret*
+*.secret
+credentials*
+*credential*
+*.credentials
+config.local.*
+settings.local.json
+
+# --- Chaves, certificados e senhas ---
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+*.asc
+*.gpg
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.ppk
+.ssh/
+.htpasswd
+.netrc
+.npmrc
+.pypirc
+*.kdbx
+
+# --- Serviços em nuvem ---
+.aws/
+.azure/
+.gcloud/
+*service-account*.json
+firebase-adminsdk*.json
+google-credentials*.json
+.vercel/
+.netlify/
+
+# --- Bancos de dados, backups e dumps ---
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+*.backup
+*.old
+*.orig
+*.tmp
+*.swp
+*~
+
+# --- Documentos de clientes (sigilo profissional / LGPD) ---
+# Nunca coloque processos, contratos, procurações ou documentos de clientes no repositório.
+clientes/
+processos/
+documentos/
+privado/
+private/
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+*.zip
+*.rar
+*.7z
+
+# --- Logs ---
+*.log
+logs/
+npm-debug.log*
+
+# --- Dependências e builds ---
+node_modules/
+vendor/
+dist/
+build/
+.cache/
+.sass-cache/
+
+# --- Sistema operacional ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# --- Editores ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sublime-workspace
+
+# --- Claude Code (configurações locais) ---
+.claude/settings.local.json

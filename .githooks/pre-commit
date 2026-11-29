@@ -1,0 +1,57 @@
+#!/bin/sh
+# =============================================================
+# Trava de segurança: bloqueia o commit se encontrar arquivos
+# perigosos (.env, chaves, certificados...) ou textos que parecem
+# senhas/tokens dentro dos arquivos.
+#
+# Ativação (uma vez, dentro da pasta do projeto):
+#   git config core.hooksPath .githooks
+# =============================================================
+
+bloqueado=0
+
+arquivos=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$arquivos" ] && exit 0
+
+# 1) Nomes de arquivos proibidos
+proibidos='(^|/)\.env($|\.)|(^|/)\.envrc$|\.(pem|key|p12|pfx|crt|cer|der|jks|keystore|ppk|kdbx|gpg|asc|sql|sqlite3?|db|dump|bak|backup|log)$|(^|/)id_(rsa|ed25519|ecdsa)|(^|/)\.ssh/|(^|/)\.aws/|(^|/)\.npmrc$|(^|/)\.netrc$|(^|/)\.htpasswd$|service-account.*\.json$|credentials|secret'
+
+for f in $arquivos; do
+  case "$f" in
+    .env.example|.githooks/*) continue ;;
+  esac
+  if printf '%s\n' "$f" | grep -Eiq "$proibidos"; then
+    echo "BLOQUEADO: arquivo sensível no commit -> $f"
+    bloqueado=1
+  fi
+done
+
+# 2) Conteúdo que parece segredo (só nas linhas adicionadas)
+padroes='-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[0-9A-Za-z]{36,}|github_pat_[0-9A-Za-z_]{40,}|sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|xox[baprs]-[0-9A-Za-z-]{10,}|(password|passwd|senha|secret|api[_-]?key|access[_-]?token|client[_-]?secret)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{6,}'
+
+achados=$(git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude).githooks/*' | grep -E '^\+[^+]' | grep -Ei -- "$padroes")
+if [ -n "$achados" ]; then
+  echo "BLOQUEADO: possível senha/chave/token encontrado nas alterações:"
+  printf '%s\n' "$achados" | cut -c1-120
+  bloqueado=1
+fi
+
+# 3) Arquivos muito grandes (> 5 MB)
+for f in $arquivos; do
+  if [ -f "$f" ]; then
+    tam=$(wc -c < "$f" | tr -d ' ')
+    if [ "$tam" -gt 5242880 ]; then
+      echo "BLOQUEADO: arquivo maior que 5 MB -> $f"
+      bloqueado=1
+    fi
+  fi
+done
+
+if [ "$bloqueado" -ne 0 ]; then
+  echo ""
+  echo "Commit cancelado por segurança."
+  echo "Remova o arquivo da área de preparação com:  git restore --staged <arquivo>"
+  exit 1
+fi
+
+exit 0
